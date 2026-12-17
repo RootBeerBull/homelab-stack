@@ -1,0 +1,71 @@
+# ==============================================================================
+# Secrets, Credentials & Environment Files
+# ==============================================================================
+.env
+.env.*
+!.env.example
+**/secrets.yaml
+webhook.txt
+mention.txt
+.secret-scan.local.txt
+
+# Private keys & certificates
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+*.jks
+
+# ==============================================================================
+# Local State, Databases & Persistent Docker Volumes
+# ==============================================================================
+# Core stack volume mounts
+pihole/
+influxdb/
+grafana/
+homeassistant/config/
+matter-server/
+caddy/data/
+caddy/config/
+caddy/Caddyfile
+portal/data/
+activity/data/
+
+# SQLite & local databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Home Assistant internal storage & automation state
+.storage/
+state/
+out/
+
+# ==============================================================================
+# Backups, Exports & Logs
+# ==============================================================================
+backups/
+*.tar.gz
+*.tgz
+*.zip
+*.bak
+*.bak-*
+*.log
+config.xml
+known-devices.json
+
+# ==============================================================================
+# OS, Runtime & Editor Artifacts
+# ==============================================================================
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

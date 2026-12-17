@@ -1,0 +1,44 @@
+services:
+  suricata-discord:
+    build: .
+    container_name: suricata-discord-forwarder
+    restart: unless-stopped
+    ports:
+      - "5514:5514/udp"
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ:-America/New_York}
+      ACTIVITY_URL: "http://activity:3090"
+      PIHOLE_URL: "http://pihole"
+      PIHOLE_HOST_IP: "192.168.10.10"
+      LAN_PREFIX: "192.168.10."
+      ACTIVITY_WEB_URL: "https://activity.home.example.com"
+      PFSENSE_ALERTS_URL: "https://pfsense.home.example.com/suricata/suricata_alerts.php"
+      OSINT_ENABLED: "true"
+      OSINT_DB_PATH: "/app/data/osint_cache.db"
+      OSINT_TIMEOUT_SECONDS: "4.5"
+      OSINT_HIGHLIGHT_MALICIOUS: "true"
+    volumes:
+      - suricata_data:/app/data
+    networks:
+      - default
+      - homelab_default
+    mem_limit: 192m
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q forwarder.py /proc/1/cmdline"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  suricata_data:
+
+networks:
+  homelab_default:
+    external: true

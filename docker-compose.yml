@@ -1,0 +1,217 @@
+name: homelab
+
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "8080:80/tcp"
+    environment:
+      TZ: ${TZ:-America/New_York}
+      FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD}
+      FTLCONF_dns_upstreams: ${PIHOLE_UPSTREAMS:-1.1.1.1;8.8.8.8}
+      FTLCONF_dns_listeningMode: "ALL"
+      FTLCONF_misc_dnsmasq_lines: "address=/${LAN_DOMAIN:-home.example.com}/${DOCKER_HOST_IP:-192.168.10.10}"
+    volumes:
+      - ./pihole/etc:/etc/pihole
+    mem_limit: 512m
+    logging: *default-logging
+    restart: unless-stopped
+
+  pihole-stats:
+    container_name: pihole-stats
+    image: python:3.13-alpine
+    command: python -u /app/pihole_stats.py
+    environment:
+      PIHOLE_PASSWORD: ${PIHOLE_PASSWORD}
+      INFLUX_TOKEN: ${PIHOLE_STATS_INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUXDB_ORG:-homelab}
+      INFLUX_BUCKET: ${INFLUXDB_PFSENSE_BUCKET:-pfsense}
+    volumes:
+      - ./scripts/pihole_stats.py:/app/pihole_stats.py:ro
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q pihole_stats /proc/1/cmdline"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging: *default-logging
+    restart: unless-stopped
+
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    network_mode: host
+    environment:
+      TZ: ${TZ:-America/New_York}
+    volumes:
+      - ./homeassistant/config:/config
+      - /etc/localtime:/etc/localtime:ro
+    # For Bluetooth (BLE sensors / devices), uncomment:
+    # devices:
+    #   - /dev/hci0:/dev/hci0
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8123/manifest.json >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging: *default-logging
+    restart: unless-stopped
+
+  matter-server:
+    container_name: matter-server
+    image: ghcr.io/home-assistant-libs/python-matter-server:stable
+    network_mode: host
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - ./matter-server/data:/data
+    command:
+      - --storage-path
+      - /data
+      - --port
+      - "5580"
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket; s=socket.create_connection(('127.0.0.1', 5580), 3); s.close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging: *default-logging
+    restart: unless-stopped
+
+  influxdb:
+    container_name: influxdb
+    image: influxdb:2.7
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: "setup"
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUXDB_USERNAME}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG:-homelab}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET:-hass}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
+    volumes:
+      - ./influxdb/data:/var/lib/influxdb2
+      - ./influxdb/config:/etc/influxdb2
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8086/health >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging: *default-logging
+    restart: unless-stopped
+
+  grafana:
+    container_name: grafana
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      TZ: ${TZ:-America/New_York}
+    volumes:
+      - ./grafana:/var/lib/grafana
+    depends_on:
+      - influxdb
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:3000/api/health >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging: *default-logging
+    restart: unless-stopped
+
+  caddy:
+    container_name: caddy
+    build: ./caddy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/data:/data
+      - ./caddy/config:/config
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:2019/config/ >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging: *default-logging
+    restart: unless-stopped
+
+  # Built from local custom app source (place application source in ./services/homelab-portal or update build context)
+  portal:
+    container_name: homelab-portal
+    build: ./services/homelab-portal
+    ports:
+      - "3080:3080"
+    dns:
+      - ${DOCKER_HOST_IP:-192.168.10.10}
+    volumes:
+      - ./portal/data:/app/data
+    environment:
+      TZ: ${TZ:-America/New_York}
+      PORT: "3080"
+      ALLOW_SELF_SIGNED: "true"
+      PROBE_TIMEOUT_MS: "3500"
+      HOST_NAME: ${DOCKER_HOST_NAME:-docker-host}
+      HOST_IP: ${DOCKER_HOST_IP:-192.168.10.10}
+      DISK_PATH: "/app/data"
+      INFLUX_URL: "http://influxdb:8086"
+      INFLUX_ORG: ${INFLUXDB_ORG:-homelab}
+      INFLUX_BUCKET: ${INFLUXDB_PFSENSE_BUCKET:-pfsense}
+      INFLUX_TOKEN: ${PORTAL_INFLUX_TOKEN}
+      PFSENSE_LABEL: "pfSense"
+      PFSENSE_IP: ${PFSENSE_IP:-192.168.10.1}
+    mem_limit: 256m
+    logging: *default-logging
+    restart: unless-stopped
+
+  # Built from local custom app source (place application source in ./services/homelab-activity or update build context)
+  activity:
+    container_name: homelab-activity
+    build: ./services/homelab-activity
+    ports:
+      - "3090:3090"
+      - "5515:5515/udp"
+    volumes:
+      - ./activity/data:/app/data
+    environment:
+      TZ: ${TZ:-America/New_York}
+      PORT: "3090"
+      SYSLOG_PORT: "5515"
+      PIHOLE_URL: "http://pihole"
+      PIHOLE_PASSWORD: ${PIHOLE_PASSWORD}
+      LAN_PREFIX: ${LAN_PREFIX:-192.168.10.}
+      RETENTION_DAYS: "30"
+      DB_PATH: "/app/data/activity.db"
+    depends_on:
+      - pihole
+    mem_limit: 512m
+    logging: *default-logging
+    restart: unless-stopped

@@ -1,0 +1,188 @@
+{
+  "title": "HOMELAB // OPS",
+  "prompt": "ops@home.example.com:~",
+  "theme": "phosphor",
+  "clock24h": true,
+  "scanlines": true,
+  "openInNewTab": false,
+  "refreshIntervalSec": 30,
+  "defaultSearchEngine": "ddg",
+  "searchEngines": [
+    {
+      "id": "ddg",
+      "name": "DuckDuckGo",
+      "prefix": "!d",
+      "urlTemplate": "https://duckduckgo.com/?q={q}"
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "prefix": "!g",
+      "urlTemplate": "https://www.google.com/search?q={q}"
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "prefix": "!gh",
+      "urlTemplate": "https://github.com/search?q={q}"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "prefix": "!yt",
+      "urlTemplate": "https://www.youtube.com/results?search_query={q}"
+    }
+  ],
+  "groups": [
+    {
+      "id": "net-sec",
+      "code": "01",
+      "name": "Networking & Security",
+      "collapsed": false
+    },
+    {
+      "id": "ops-home",
+      "code": "02",
+      "name": "Smart Home & Telemetry",
+      "collapsed": false
+    },
+    {
+      "id": "lan-direct",
+      "code": "03",
+      "name": "Direct LAN & Ingress",
+      "collapsed": false
+    }
+  ],
+  "services": [
+    {
+      "id": "pfsense",
+      "groupId": "net-sec",
+      "name": "pfSense Gateway",
+      "url": "https://pfsense.home.example.com",
+      "checkUrl": "",
+      "checkType": "http",
+      "dashboardUrl": "https://grafana.home.example.com/d/pfsense-dashboard/pfsense",
+      "icon": "router",
+      "tag": "FW",
+      "description": "pfSense router, firewall & VLANs (192.168.10.1)",
+      "openInNewTab": null
+    },
+    {
+      "id": "suricata-alerts",
+      "groupId": "net-sec",
+      "name": "Suricata IDS Alerts",
+      "url": "https://pfsense.home.example.com/suricata/suricata_alerts.php",
+      "checkUrl": "",
+      "checkType": "http",
+      "dashboardUrl": "https://grafana.home.example.com/d/suricata-dashboard/suricata-ids",
+      "icon": "pulse",
+      "tag": "IDS",
+      "description": "LAN Suricata 7 alerts (forwarded to Discord via UDP 5514)",
+      "openInNewTab": null
+    },
+    {
+      "id": "pihole",
+      "groupId": "net-sec",
+      "name": "Pi-hole",
+      "url": "https://pihole.home.example.com/admin/",
+      "checkUrl": "",
+      "checkType": "http",
+      "dashboardUrl": "https://grafana.home.example.com/d/pihole-dashboard/pi-hole-dns",
+      "icon": "shield",
+      "tag": "DNS",
+      "description": "Network-wide DNS sinkhole & *.home.example.com wildcard resolver",
+      "openInNewTab": null
+    },
+    {
+      "id": "net-activity",
+      "groupId": "net-sec",
+      "name": "Net Activity",
+      "url": "https://activity.home.example.com",
+      "checkUrl": "",
+      "checkType": "http",
+      "dashboardUrl": "",
+      "icon": "pulse",
+      "tag": "L7-FLOW",
+      "description": "Per-device website & category activity visualizer (Pi-hole + Suricata EVE)",
+      "openInNewTab": null
+    },
+    {
+      "id": "home-assistant",
+      "groupId": "ops-home",
+      "name": "Home Assistant",
+      "url": "https://ha.home.example.com",
+      "checkUrl": "",
+      "checkType": "http",
+      "dashboardUrl": "https://grafana.home.example.com/d/homeassistant-dashboard/home-assistant",
+      "icon": "home",
+      "tag": "IOT",
+      "description": "Local smart home automation & device dashboards (192.168.10.10:8123)",
+      "openInNewTab": null
+    },
+    {
+      "id": "grafana",
+      "groupId": "ops-home",
+      "name": "Grafana",
+      "url": "https://grafana.home.example.com",
+      "checkUrl": "",
+      "checkType": "http",
+      "dashboardUrl": "",
+      "icon": "chart",
+      "tag": "METRICS",
+      "description": "pfSense, Suricata, Pi-hole & Home Assistant dashboards",
+      "openInNewTab": null
+    },
+    {
+      "id": "influxdb",
+      "groupId": "ops-home",
+      "name": "InfluxDB",
+      "url": "https://influx.home.example.com",
+      "checkUrl": "",
+      "checkType": "http",
+      "dashboardUrl": "",
+      "icon": "database",
+      "tag": "TSDB",
+      "description": "InfluxDB 2.7 time-series database (org: homelab / bucket: hass)",
+      "openInNewTab": null
+    },
+    {
+      "id": "pfsense-direct",
+      "groupId": "lan-direct",
+      "name": "pfSense Direct (LAN)",
+      "url": "http://192.168.10.1",
+      "checkUrl": "",
+      "checkType": "http",
+      "dashboardUrl": "",
+      "icon": "terminal",
+      "tag": "RAW-FW",
+      "description": "Direct LAN HTTP access to pfSense bypassing Caddy",
+      "openInNewTab": null
+    },
+    {
+      "id": "pihole-direct",
+      "groupId": "lan-direct",
+      "name": "Pi-hole Direct (8080)",
+      "url": "http://192.168.10.10:8080/admin/",
+      "checkUrl": "",
+      "checkType": "http",
+      "dashboardUrl": "",
+      "icon": "network",
+      "tag": "RAW-DNS",
+      "description": "Direct LAN fallback UI for Pi-hole bypassing Caddy",
+      "openInNewTab": null
+    },
+    {
+      "id": "caddy-ingress",
+      "groupId": "lan-direct",
+      "name": "Caddy TLS Ingress",
+      "url": "https://grafana.home.example.com",
+      "checkUrl": "tcp://192.168.10.10:443",
+      "checkType": "tcp",
+      "dashboardUrl": "",
+      "icon": "lock",
+      "tag": "PROXY",
+      "description": "Caddy Cloudflare DNS-01 wildcard reverse proxy (192.168.10.10:443)",
+      "openInNewTab": null
+    }
+  ]
+}

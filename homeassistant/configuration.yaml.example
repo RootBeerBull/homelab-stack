@@ -1,0 +1,27 @@
+# Sanitized Home Assistant configuration snippet.
+# Store secrets in `./homeassistant/config/secrets.yaml` (gitignored).
+
+default_config:
+
+# Allow Caddy reverse proxy headers (Docker bridge subnet + Docker host LAN IP)
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 127.0.0.1/32
+    - 192.168.10.10/32
+    - 172.18.0.0/16
+
+# Stream entity state metrics to InfluxDB v2
+influxdb:
+  api_version: 2
+  ssl: false
+  host: 127.0.0.1
+  port: 8086
+  token: !secret influxdb_token
+  organization: homelab
+  bucket: hass
+  tags:
+    source: HA
+  tags_attributes:
+    - friendly_name
+  default_measurement: state

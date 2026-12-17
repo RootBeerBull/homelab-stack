@@ -1,0 +1,50 @@
+# Copy to `./caddy/Caddyfile` and adjust hostnames/IPs to match your LAN.
+# Requires CLOUDFLARE_API_TOKEN in `.env` for DNS-01 wildcard TLS certificates.
+
+*.home.example.com {
+    tls {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+        resolvers 1.1.1.1 8.8.8.8
+    }
+
+    # Home Assistant runs in network_mode: host, so proxy to the Docker host LAN IP
+    @ha host ha.home.example.com
+    handle @ha {
+        reverse_proxy 192.168.10.10:8123
+    }
+
+    @grafana host grafana.home.example.com
+    handle @grafana {
+        reverse_proxy grafana:3000
+    }
+
+    @pihole host pihole.home.example.com
+    handle @pihole {
+        redir / /admin/
+        reverse_proxy pihole:80
+    }
+
+    @influx host influx.home.example.com
+    handle @influx {
+        reverse_proxy influxdb:8086
+    }
+
+    @pfsense host pfsense.home.example.com
+    handle @pfsense {
+        reverse_proxy http://192.168.10.1
+    }
+
+    @portal host portal.home.example.com
+    handle @portal {
+        reverse_proxy homelab-portal:3080
+    }
+
+    @activity host activity.home.example.com
+    handle @activity {
+        reverse_proxy homelab-activity:3090
+    }
+
+    handle {
+        abort
+    }
+}
