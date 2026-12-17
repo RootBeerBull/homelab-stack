@@ -2,6 +2,10 @@
 
 A zero-dependency Node.js 24 + `node:sqlite` service that correlates **Pi-hole DNS queries** and **Suricata EVE L7/flow syslog** into a per-device website and traffic-category visualizer.
 
+![Net Activity Example Dashboard](../../docs/images/homelab-activity.png)
+
+*Example screenshot rendered with synthetic device and traffic data (`192.168.10.0/24`).*
+
 ## Architecture
 
 - **Pi-hole Poller**: Periodically authenticates against the Pi-hole v6 API (`http://pihole`) to ingest allowed and blocked DNS queries per client IP.

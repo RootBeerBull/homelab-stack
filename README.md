@@ -58,6 +58,16 @@ flowchart TB
 | **Homelab Portal** | `homelab-portal` | `3080/tcp` | Terminal-styled homepage with live probes & dual-host telemetry HUD |
 | **Net Activity** | `homelab-activity` | `3090/tcp`, `5515/udp` | Per-device website & traffic category visualizer (Pi-hole + Suricata EVE) |
 
+## Screenshots (Sanitized Examples)
+
+> Rendered locally from synthetic demo data (`192.168.10.0/24`, `*.home.example.com`)—no live host telemetry, MAC addresses, or real browsing history is shown.
+
+### Homelab Portal (`homelab-portal`)
+![Homelab Portal Example Dashboard](./docs/images/homelab-portal.png)
+
+### Net Activity (`homelab-activity`)
+![Net Activity Example Dashboard](./docs/images/homelab-activity.png)
+
 ## Repository Structure
 
 ```text
@@ -74,6 +84,9 @@ flowchart TB
 ├── homeassistant/
 │   └── configuration.yaml.example     # Trusted proxy + InfluxDB v2 integration snippet
 ├── docs/
+│   ├── images/
+│   │   ├── homelab-activity.png       # Sanitized example Net Activity screenshot
+│   │   └── homelab-portal.png         # Sanitized example Homelab Portal screenshot
 │   ├── architecture.md                # VLANs, internal TLS, observability & hardening baseline
 │   ├── pfsense-suricata.md            # Suricata tuning, dual EVE syslog, VLAN 20 firewall rules
 │   └── discord-alerting.md            # Real-time IDS embeds & scheduled health digest workflow

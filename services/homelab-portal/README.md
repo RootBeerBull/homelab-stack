@@ -2,6 +2,10 @@
 
 A zero-dependency Node.js + vanilla frontend start page and live operational HUD tailored for the homelab stack.
 
+![Homelab Portal Example Dashboard](../../docs/images/homelab-portal.png)
+
+*Example screenshot rendered with synthetic telemetry (`192.168.10.0/24`, `*.home.example.com`).*
+
 ## Features
 
 - **Server-Side Health Probes**: Checks HTTP/HTTPS and TCP endpoints from the backend (avoiding browser CORS issues), falls back from `HEAD` to `GET` when needed, treats auth-gated endpoints (`401`/`403`) as online, optionally permits self-signed TLS certificates (`ALLOW_SELF_SIGNED=true`), and renders 16-sample heartbeat sparklines.
