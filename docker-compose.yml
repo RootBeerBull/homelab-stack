@@ -188,6 +188,9 @@ services:
       INFLUX_TOKEN: ${PORTAL_INFLUX_TOKEN}
       PFSENSE_LABEL: "pfSense"
       PFSENSE_IP: ${PFSENSE_IP:-192.168.10.1}
+      GAME_HOST_STATUS_URL: ${GAME_HOST_STATUS_URL:-}
+      GAME_HOST_LABEL: ${GAME_HOST_LABEL:-game-host}
+      GAME_HOST_IP: ${GAME_HOST_IP:-192.168.30.10}
     mem_limit: 256m
     logging: *default-logging
     restart: unless-stopped

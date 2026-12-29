@@ -2,26 +2,36 @@
 
 This document describes the network layout, internal TLS reverse-proxy pattern, telemetry pipeline, and container hardening baseline used in this homelab.
 
-> All IP subnets, VLAN IDs, hostnames, and domains below use sanitized example values (`192.168.10.0/24`, `192.168.20.0/24`, `*.home.example.com`).
+> All IP subnets, VLAN IDs, hostnames, and domains below use sanitized example values (`192.168.10.0/24`, `192.168.20.0/24`, `192.168.30.0/24`, `*.home.example.com`).
 
 ## 1. Network Segmentation & Hardware Layout
 
 | Component | Example IP | Role |
 | :--- | :--- | :--- |
-| **pfSense Router / Firewall** | `192.168.10.1` | WAN routing, DHCP, VLAN firewall rules, Suricata 7 IDS, Telegraf metrics |
-| **5-Port Managed Gigabit Switch** | `192.168.10.2` | 802.1Q VLAN trunking between pfSense, Docker host, APs, and isolated work port |
+| **pfSense Router / Firewall** | `192.168.10.1` | WAN routing, DHCP, VLAN 20/30 firewall rules, Suricata 7 IDS, Telegraf metrics |
+| **5-Port Managed Gigabit Switch** | `192.168.10.2` | 802.1Q VLAN trunking between pfSense, unmanaged LAN switch, workstation, work port, and VLAN 30 game host |
+| **8-Port Unmanaged Gigabit Switch** | *(L2 only)* | Attached to managed switch Port 1 (VLAN 1 untagged) for Docker host, primary Wi-Fi AP, and spare LAN ports |
 | **Docker Host (`docker-host`)** | `192.168.10.10` | Ubuntu LTS host running the Docker Compose core stack and Suricata forwarder |
-| **3-Node Wi-Fi Mesh APs** | `192.168.10.21` – `192.168.10.23` | Primary AP wired to switch + two wireless-backhaul mesh nodes |
+| **Game Server Host (`game-host`)** | `192.168.30.10` | Dedicated Ubuntu LTS host on VLAN 30 running Dockerized game servers behind Tailscale Node Sharing |
+| **3-Node Wi-Fi Mesh APs** | `192.168.10.21` – `192.168.10.23` | Primary AP wired to unmanaged switch + two wireless-backhaul mesh nodes |
 
 ### Subnets & VLANs
 
-- **Primary LAN (`192.168.10.0/24`)**: Trusted home servers, workstations, and smart-home devices. Gateway `192.168.10.1`, DNS `192.168.10.10` (Pi-hole).
+- **Primary LAN (`192.168.10.0/24`)**: Trusted home servers, workstations, and smart-home devices. Gateway `192.168.10.1`, DNS `192.168.10.10` (Pi-hole). Can initiate connections into VLAN 30 (`GAMES`) for SSH management, local play, and pull-only telemetry/backups.
 - **Isolated Work VLAN — VLAN `20` (`WORK`, `192.168.20.0/24`)**:
   - Gateway: `192.168.20.1`
   - DHCP Pool: `192.168.20.100` – `192.168.20.200`
   - DNS: Public resolvers (`1.1.1.1`, `8.8.8.8`) directly, bypassing internal Pi-hole
-  - Switch port 5 trunks VLAN 1 (untagged) and VLAN 20 (tagged) to pfSense; the dedicated work port is untagged PVID `20`.
-  - Firewall rules block VLAN 20 from reaching `192.168.10.0/24` and pfSense `(self)` management interfaces while allowing internet egress.
+  - Switch port 5 trunks VLAN 1 (untagged), VLAN 20 (tagged), and VLAN 30 (tagged) to pfSense; the dedicated work port is untagged PVID `20`.
+  - Firewall rules block VLAN 20 from reaching `192.168.10.0/24`, `192.168.30.0/24`, and pfSense `(self)` management interfaces while allowing internet egress.
+- **Isolated Game Server VLAN — VLAN `30` (`GAMES`, `192.168.30.0/24`)**:
+  - Gateway: `192.168.30.1`
+  - DHCP Pool: `192.168.30.100` – `192.168.30.200` (static lease `192.168.30.10` for `game-host`)
+  - DNS: Public resolvers (`1.1.1.1`, `8.8.8.8`) directly, avoiding internal Pi-hole dependency
+  - Dedicated managed switch port is untagged PVID `30` (removed from VLAN 1).
+  - Firewall rules block VLAN 30 from reaching `192.168.10.0/24`, `192.168.20.0/24`, and pfSense `(self)` while allowing internet egress.
+
+> **Hardware Note (Intel `e1000e` & IEEE 802.3az EEE):** Some unmanaged Gigabit switches advertise Energy-Efficient Ethernet (802.3az EEE), which can stall Linux hosts using the Intel `e1000e` driver while keeping link LEDs lit. Disabling EEE persistently via a `systemd` oneshot unit (`ethtool --set-eee <iface> eee off` `Before=network-online.target`) resolves the stall.
 
 ## 2. Zero-Port-Forwarding Internal HTTPS (`*.home.example.com`)
 
@@ -45,6 +55,7 @@ pihole-stats (Pi-hole v6 API, 60s poll) ────┼──▶ InfluxDB 2.7 (b
 Home Assistant (state stream) ──────────────┘         │
                                                        ├──▶ Grafana (4 Flux dashboards)
                                                        └──▶ Homelab Portal (read-only HUD)
+game-host (game-status API, TCP 8090 RO) ──────────────────▶ Homelab Portal (3rd node + Valheim players)
 ```
 
 - **Grafana Dashboards**:
@@ -61,3 +72,12 @@ Every service in [`docker-compose.yml`](../docker-compose.yml) and [`services/su
 - **Memory Caps**: Explicit `mem_limit` bounds (`128m` to `1536m`) to prevent OOM cascades
 - **Healthchecks**: HTTP, TCP socket, or process-level `healthcheck` probes
 - **Least-Privilege Tokens**: Separate InfluxDB tokens for `pihole-stats` (write) and `homelab-portal` (read-only) rather than sharing the admin token
+
+## 5. Game Server Host & Tailscale Node Sharing (`tag:game-host`)
+
+External friends connect to dedicated game servers (e.g., Valheim on `UDP 2456-2457`) exclusively over **Tailscale WireGuard Node Sharing**—zero router port forwards are created:
+
+- **Default-Deny `huJSON` Policy**: `tagOwners` assigns `tag:game-host` to `autogroup:admin`. Grants allow `autogroup:shared` strictly to `udp:2456-2457` (no SSH, no catch-all `*` rule, no subnet routes, no exit node). See [`services/game-host/tailscale-policy.example.hujson`](../services/game-host/tailscale-policy.example.hujson).
+- **MagicDNS Addressing**: Shared players connect via `game-host.tailnet-example.ts.net:2456` to avoid IP collisions across separate tailnets; LAN clients connect directly to `192.168.30.10:2456`.
+- **Host Hardening**: Default-deny `ufw` allows `22/tcp` and `2456-2457/udp` only from `192.168.10.0/24` and `tailscale0`, plus `41641/udp` for direct WireGuard NAT traversal; SSH is key-only.
+- **Read-Only Telemetry Pull**: A minimal Python stdlib daemon (`game-status`) binds strictly to `192.168.30.10:8090` (UFW-restricted to `192.168.10.10` only) so `homelab-portal` can pull host metrics and live Valheim player names parsed from container logs without exposing management ports on `tailscale0`.

@@ -29,13 +29,23 @@ pfSense forwards Suricata EVE JSON events over UDP remote syslog (`local4.notice
 
 Separating security alerts (`5514`) from high-volume flow/SNI telemetry (`5515`) keeps the Discord alert pipeline fast and isolated with a tight `192m` memory cap, while Net Activity handles rolling SQLite aggregation and 30-day retention pruning independently.
 
-## 3. VLAN 20 (`WORK`) Isolation Rules
+## 3. VLAN 20 (`WORK`) & VLAN 30 (`GAMES`) Mutual Isolation Rules
 
 In pfSense **Firewall -> Rules -> WORK**:
 
-1. **Block** any source in `WORK net` (`192.168.20.0/24`) to `This Firewall` (pfSense management GUI/SSH/DNS).
-2. **Block** any source in `WORK net` to `LAN net` (`192.168.10.0/24`) or RFC 1918 alias.
-3. **Allow** `WORK net` to `*` (internet egress using public DNS `1.1.1.1` / `8.8.8.8`).
+1. **Block** any source in `WORK net` (`192.168.20.0/24`) to `LAN net` (`192.168.10.0/24`).
+2. **Block** any source in `WORK net` to `This Firewall` (pfSense management GUI/SSH/DNS).
+3. **Block** any source in `WORK net` to `GAMES net` (`192.168.30.0/24`).
+4. **Allow** `WORK net` to `*` (internet egress using public DNS `1.1.1.1` / `8.8.8.8`).
+
+In pfSense **Firewall -> Rules -> GAMES**:
+
+1. **Block** any source in `GAMES net` (`192.168.30.0/24`) to `LAN net` (`192.168.10.0/24`).
+2. **Block** any source in `GAMES net` to `WORK net` (`192.168.20.0/24`).
+3. **Block** any source in `GAMES net` to `This Firewall` (pfSense management GUI/SSH/DNS).
+4. **Allow** `GAMES net` to `*` (internet egress for SteamCMD updates and Tailscale WireGuard using public DNS `1.1.1.1` / `8.8.8.8`).
+
+Because primary LAN (`192.168.10.0/24`) retains outbound initiation into `GAMES net`, the Docker host can pull read-only telemetry (`TCP 8090`) and backups while the game host can never initiate connections back into the LAN.
 
 ## 4. Telegraf -> InfluxDB Metrics
 

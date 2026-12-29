@@ -1,18 +1,29 @@
 # Self-Hosted Homelab Stack (Sanitized Public Reference)
 
-A hardened, Docker-first homelab architecture combining **pfSense**, **Suricata 7 IDS**, **Pi-hole**, **InfluxDB 2**, **Grafana**, **Home Assistant**, **Matter Server**, **Caddy (Cloudflare DNS-01 TLS)**, custom observability apps, and automated **Discord alerting**—without opening a single inbound WAN port.
+A hardened, Docker-first homelab architecture combining **pfSense**, **Suricata 7 IDS**, **Pi-hole**, **InfluxDB 2**, **Grafana**, **Home Assistant**, **Matter Server**, **Caddy (Cloudflare DNS-01 TLS)**, an isolated **Game Server Host** exposed exclusively over **Tailscale Node Sharing**, custom observability apps, and automated **Discord alerting**—without opening a single inbound WAN port.
 
-> **Note:** All IP addresses, VLAN IDs, domains, hostnames, and credentials in this repository are sanitized example values (`192.168.10.0/24`, `192.168.20.0/24`, `*.home.example.com`). See [Sanitization & Security Notes](#sanitization--security-notes) and [SECURITY_CHECKLIST.md](./SECURITY_CHECKLIST.md).
+> **Note:** All IP addresses, VLAN IDs, domains, hostnames, and credentials in this repository are sanitized example values (`192.168.10.0/24`, `192.168.20.0/24`, `192.168.30.0/24`, `*.home.example.com`). See [Sanitization & Security Notes](#sanitization--security-notes) and [SECURITY_CHECKLIST.md](./SECURITY_CHECKLIST.md).
 
 ## Architecture Overview
 
 ```mermaid
 flowchart TB
     WAN["Internet / WAN"] --> PFS["pfSense Router & Firewall (192.168.10.1)"]
-    PFS -->|"VLAN 1 Trunk + VLAN 20 (WORK)"| SW["Managed 5-Port Gigabit Switch (192.168.10.2)"]
-    SW -->|"LAN 192.168.10.0/24"| HOST["Docker Host (192.168.10.10)"]
+    PFS -->|"VLAN 1 Trunk + VLAN 20 (WORK) + VLAN 30 (GAMES)"| SW["Managed 5-Port Gigabit Switch (192.168.10.2)"]
+    SW -->|"VLAN 1 (Port 1)"| USW["Unmanaged 8-Port Gigabit Switch"]
+    USW -->|"LAN 192.168.10.0/24"| HOST["Docker Host (192.168.10.10)"]
+    USW --> AP["Wi-Fi Mesh APs (192.168.10.21-23)"]
     SW -->|"VLAN 20 Isolated (192.168.20.0/24)"| WORK["Isolated Work Devices"]
-    SW --> AP["Wi-Fi Mesh APs (192.168.10.21-23)"]
+    SW -->|"VLAN 30 Isolated (192.168.30.0/24)"| GAMES["Game Server Host (192.168.30.10)"]
+
+    subgraph GAMEHOST["Game Server Host (VLAN 30 · 192.168.30.10)"]
+        VALHEIM["Valheim Server (UDP 2456-2457)"]
+        GSTATUS["game-status API (TCP 8090, RO)"]
+        TS["Tailscale Node Sharing (tag:game-host)"]
+    end
+
+    GAMES --- GAMEHOST
+    TS -.->|"UDP 2456-2457 only"| FRIENDS["External Friends (Own Tailnets)"]
 
     PFS -->|"EVE Alert Syslog (UDP 5514)"| FWD["suricata-discord-forwarder"]
     PFS -->|"EVE L7/Flow Syslog (UDP 5515)"| ACT["homelab-activity (Net Activity)"]
@@ -36,6 +47,7 @@ flowchart TB
     HA --> INFLUX
     INFLUX --> GRAFANA
     INFLUX -->|"Read-only token"| PORTAL
+    PORTAL -->|"Pull-only RO status (TCP 8090)"| GSTATUS
     PIHOLE --> ACT
     PIHOLE -->|"Client DNS context"| FWD
     FWD -->|"Enriched embeds"| DISCORD["Discord Channel (Webhooks)"]
@@ -55,8 +67,9 @@ flowchart TB
 | **Home Assistant** | `homeassistant` | `8123/tcp` (`host`) | Local smart-home automation streaming entity states to InfluxDB |
 | **Matter Server** | `matter-server` | `5580/tcp` (`host`) | Local Matter controller backing Home Assistant (`ws://127.0.0.1:5580/ws`) |
 | **Suricata Forwarder** | `suricata-discord-forwarder` | `5514/udp` | Alert dedup, Pi-hole/Net Activity + OSINT enrichment -> Discord embeds |
-| **Homelab Portal** | `homelab-portal` | `3080/tcp` | Terminal-styled homepage with live probes & dual-host telemetry HUD |
+| **Homelab Portal** | `homelab-portal` | `3080/tcp` | Terminal-styled homepage with live probes, 3-node telemetry HUD & game-server player presence |
 | **Net Activity** | `homelab-activity` | `3090/tcp`, `5515/udp` | Per-device website & traffic category visualizer (Pi-hole + Suricata EVE) |
+| **Game Server Host** | `game-host` (`192.168.30.10`) | `2456-2457/udp`, `8090/tcp` (LAN RO) | Dedicated VLAN 30 Docker host running Valheim behind Tailscale Node Sharing (`tag:game-host`) |
 
 ## Screenshots (Sanitized Examples)
 
@@ -97,6 +110,11 @@ flowchart TB
 │   ├── secret-scan.ps1                # Automated secret, webhook, IP, MAC & path scanner
 │   └── send-discord-alert.ps1         # PowerShell Discord webhook embed notifier
 └── services/
+    ├── game-host/
+    │   ├── .env.example               # Sanitized Valheim server password template
+    │   ├── README.md                  # VLAN 30 game host & game-status API overview
+    │   ├── docker-compose.yml         # Hardened Valheim dedicated server compose
+    │   └── tailscale-policy.example.hujson # Default-deny tag:game-host Node Sharing policy
     ├── homelab-activity/README.md     # Net Activity architecture & REST API reference
     ├── homelab-portal/
     │   ├── README.md                  # Homelab Portal HUD & probe configuration

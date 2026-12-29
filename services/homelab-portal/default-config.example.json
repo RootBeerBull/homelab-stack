@@ -51,6 +51,12 @@
       "code": "03",
       "name": "Direct LAN & Ingress",
       "collapsed": false
+    },
+    {
+      "id": "game-servers",
+      "code": "04",
+      "name": "Game Servers",
+      "collapsed": false
     }
   ],
   "services": [
@@ -182,6 +188,19 @@
       "icon": "lock",
       "tag": "PROXY",
       "description": "Caddy Cloudflare DNS-01 wildcard reverse proxy (192.168.10.10:443)",
+      "openInNewTab": null
+    },
+    {
+      "id": "valheim",
+      "groupId": "game-servers",
+      "name": "Valheim Server",
+      "url": "udp://192.168.30.10:2456",
+      "checkUrl": "http://192.168.30.10:8090/games/valheim",
+      "checkType": "game-status",
+      "dashboardUrl": "",
+      "icon": "gamepad",
+      "tag": "VALHEIM",
+      "description": "MyValheimWorld on game-host (VLAN 30 · Tailscale Node Sharing)",
       "openInNewTab": null
     }
   ]

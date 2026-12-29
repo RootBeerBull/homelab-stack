@@ -1,0 +1,55 @@
+{
+  // Assign tag:game-host to admins only.
+  "tagOwners": {
+    "tag:game-host": ["autogroup:admin"]
+  },
+
+  "grants": [
+    // Keep your own untagged devices able to reach each other
+    // (replaces any legacy "src": ["*"] catch-all without exposing them to shared users).
+    {
+      "src": ["autogroup:member"],
+      "dst": ["autogroup:self"],
+      "ip": ["*"]
+    },
+
+    // Admin access to the game server host (SSH + active game UDP ports).
+    {
+      "src": ["autogroup:admin"],
+      "dst": ["tag:game-host"],
+      "ip": [
+        "tcp:22",
+        "udp:2456-2457"
+      ]
+    },
+
+    // Node-Shared friends: game UDP ports ONLY on tag:game-host.
+    {
+      "src": ["autogroup:shared"],
+      "dst": ["tag:game-host"],
+      "ip": [
+        "udp:2456-2457"
+      ]
+    }
+  ],
+
+  "tests": [
+    {
+      "src": "friend1@example.com",
+      "proto": "tcp",
+      "deny": ["tag:game-host:22", "tag:game-host:2456", "tag:game-host:2457"]
+    },
+    {
+      "src": "friend1@example.com",
+      "proto": "udp",
+      "deny": ["tag:game-host:22"]
+    }
+    // After a friend accepts a Node Share invite, uncomment with their real Tailscale email:
+    // ,{
+    //   "src": "friend-tailscale-email@example.com",
+    //   "proto": "udp",
+    //   "accept": ["tag:game-host:2456", "tag:game-host:2457"],
+    //   "deny": ["tag:game-host:22"]
+    // }
+  ]
+}

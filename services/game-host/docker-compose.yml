@@ -1,0 +1,37 @@
+name: valheim
+
+services:
+  valheim:
+    image: ghcr.io/lloesche/valheim-server:latest
+    container_name: valheim-server
+    restart: unless-stopped
+    stop_grace_period: 2m
+    mem_limit: 8g
+    cap_drop:
+      - NET_RAW
+      - MKNOD
+      - AUDIT_WRITE
+    cap_add:
+      - SYS_NICE
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "2456-2457:2456-2457/udp"
+    volumes:
+      - ./config:/config
+      - ./data:/opt/valheim
+    environment:
+      TZ: ${TZ:-America/New_York}
+      SERVER_NAME: ${VALHEIM_SERVER_NAME:-MyValheimWorld}
+      WORLD_NAME: ${VALHEIM_WORLD_NAME:-MyValheimWorld}
+      SERVER_PASS: ${VALHEIM_SERVER_PASS}
+      SERVER_PUBLIC: "false"
+      ADMINLIST_IDS: ${VALHEIM_ADMINLIST_IDS:-}
+      BACKUPS: "true"
+      BACKUPS_MAX_AGE: "7"
+      UPDATE_IF_IDLE: "true"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
