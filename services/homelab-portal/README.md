@@ -1,19 +1,19 @@
 # Homelab Portal (`homelab-portal`)
 
-A zero-dependency Node.js + vanilla frontend start page and live operational HUD tailored for the homelab stack.
+A zero-dependency Node.js + vanilla frontend start page using a unified **Refined Dark Slate Bento** design system tailored for the homelab stack.
 
 ![Homelab Portal Example Dashboard](../../docs/images/homelab-portal.png)
 
-*Example screenshot rendered with synthetic telemetry (`192.168.10.0/24`, `*.home.example.com`).*
+*Example screenshot rendered with synthetic telemetry (`192.168.10.0/24`, `192.168.20.0/24`, `192.168.30.0/24`, `*.home.example.com`) with the interactive Network Topology card expanded.*
 
 ## Features
 
-- **Server-Side Health Probes**: Checks HTTP/HTTPS, TCP, and read-only `game-status` JSON endpoints from the backend (avoiding browser CORS issues), falls back from `HEAD` to `GET` when needed, treats auth-gated endpoints (`401`/`403`) as online, optionally permits self-signed TLS certificates (`ALLOW_SELF_SIGNED=true`), and renders 16-sample heartbeat sparklines.
-- **Multi-System Telemetry HUD**: Displays live CPU, memory, disk, and uptime for the Docker host alongside pfSense router metrics (read-only `PORTAL_INFLUX_TOKEN`) and an optional dedicated game-server host (`GAME_HOST_STATUS_URL`) including total active player count.
-- **Live Game Server Presence & Play Log**: Cards using `checkType: "game-status"` show the active world name, version, online player count (`0 ONLINE · PAUSED` when idle), live player name chips, last session summary, click-to-copy `host:port` for `udp://` game addresses, and a **PLAY LOG** modal (`/api/games/:serviceId/sessions`) displaying persistent session history and per-player total playtime.
-- **Command Omnibox**: Live service filtering plus bang-prefixed web search (`!d`, `!g`, `!gh`, `!yt`) with keyboard navigation (`/`, `Ctrl+K`, arrows, `Enter`).
-- **In-Browser Config Editor**: Add, edit, or reorder groups and service cards, switch terminal themes (`Phosphor Green`, `Amber CRT`, `Cyber Cyan`), toggle CRT scanlines, and export/import `config.json`.
-- **Direct Dashboard Links**: Each service card can link directly to its matching Grafana dashboard (`/d/...`).
+- **Simplified Bento Layout**: Top Bento row combining Status + Omnibox search, a compact 3-node Infrastructure Matrix (`docker-host`, `pfSense`, `game-host`), and a dedicated Game Server Spotlight tile, above quiet 4-column service cards with hover-revealed secondary links (`Grafana`, `Direct`) and a collapsible **Direct LAN & Ingress** tray.
+- **Expandable Live Network Topology**: Collapsed-by-default interactive SVG diagram (`VLAN 1`, `VLAN 20`, `VLAN 30`, and `Tailscale Node Sharing`) showing live host status dots, click-to-inspect VLAN/port details, and theme-matched SVG styling.
+- **Server-Side Health Probes**: Checks HTTP/HTTPS, TCP, and read-only `game-status` JSON endpoints from the backend (avoiding browser CORS issues), falls back from `HEAD` to `GET` when needed, treats auth-gated endpoints (`401`/`403`) as online, and optionally permits self-signed TLS certificates (`ALLOW_SELF_SIGNED=true`).
+- **Live Game Server Presence & Play Log**: Cards using `checkType: "game-status"` showcase the active world, online player count (`Paused` when idle), live player chips, last session summary, one-click address copy, and a **Play Log** modal (`/api/games/:serviceId/sessions`) displaying persistent session history and per-player total playtime.
+- **Command Omnibox & Native Modals**: Live service filtering plus bang-prefixed web search (`!d`, `!g`, `!gh`, `!yt`), keyboard navigation (`/`, `Ctrl+K`, arrows, `Enter`, `E`, `R`, `+`, `,`), and native `<dialog closedby="any">` modals.
+- **In-Browser Config Editor & 5 Themes**: Add, edit, or reorder groups and service cards, switch themes (`Refined Dark Slate`, `Soft Charcoal`, `Quiet Phosphor`, `Amber Ops`, `Cyber Cyan`), toggle optional scanlines, and export/import `config.json`.
 
 ## Sanitized Default Config
 

@@ -26,18 +26,16 @@ Discord Channel (severity-colored embed + direct portal/pfSense links)
 
 ## 2. Scheduled Operational Digests
 
-Operational checks run on a schedule and call [`scripts/send-discord-alert.ps1`](../scripts/send-discord-alert.ps1) with `-MessageFile` (preventing shell-escaping issues on multi-line reports):
+To eliminate alert fatigue, operational checks are consolidated into **4 exception-only automations** backed by an append-only daily Markdown archive (`logs/YYYY-MM-DD.md`, mirrored to cloud storage for 90-day retention). Everything is logged on every run, while Discord only receives notifications via [`scripts/send-discord-alert.ps1`](../scripts/send-discord-alert.ps1) (with `-MessageFile`) when something needs attention:
 
-| Cadence | Check | Discord Trigger |
-| :--- | :--- | :--- |
-| Every 4h | Unknown Device Watch (new MACs vs baseline) | On unknown MAC detected |
-| Daily | Homelab Health (containers, RAM/disk, HTTPS/DNS, pfSense) | On degraded health |
-| Daily | Security Digest (24h Suricata forwarder alerts & new SIDs) | On alerts / new SIDs |
-| Daily | DNS Anomaly (Pi-hole 8-day trend & per-device query spikes) | On anomalies |
-| Daily | TLS & WAN Check (`*.home.example.com` cert expiry, ACME logs, WAN IP) | On expiry risk / WAN change |
-| Daily | Backup Check (snapshot freshness & offsite sync health) | On stale/failed backup |
-| Daily | Container Image Update Check (`docker buildx imagetools inspect`) | On new upstream digests |
-| Weekly | Full Homelab Stack & Suricata Maintenance Audit | Always posts summary |
+| Cadence | Automation | Checks Included | Discord Trigger |
+| :--- | :--- | :--- | :--- |
+| Daily | Homelab Ops | Containers, RAM/disk, HTTPS/DNS, pfSense, 24h Suricata alerts & new SIDs, Pi-hole DNS anomalies, `*.home.example.com` TLS/WAN, backup freshness, new LAN MACs, image updates | Silent when OK; single combined alert on outages, anomalies, security events, or newly seen persistent items (deferred to weekly after initial alert) |
+| Daily | Morning Briefing | Calendar, actionable unread email, weather hazards, homelab one-liner | Silent unless actionable (events, emails needing reply, weather hazard, or outage) |
+| Daily | Evening Check | Unanswered emails, tomorrow's calendar, overnight weather hazards, critical smart-home check-ins, new LAN MACs | Silent unless actionable (emails, events, freeze/storm risk, critical device outage, or unknown MAC) |
+| Weekly | Homelab & Security Audit | Full-stack pfSense & Docker audit, 7-day Suricata alerts & log hygiene, active persistent reminders, 7-day log roll-up | Active issues, security findings, persistent reminders, or prioritized weekly improvement suggestions |
+
+Configurable thresholds and notify-once state (`alert-state.json`) suppress repetitive noise such as transient 1% WAN packet loss, already-reported reboot/image-update reminders, and expected passive IoT devices.
 
 ## 3. Webhook & Mention Secret Handling
 

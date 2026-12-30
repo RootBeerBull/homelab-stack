@@ -67,15 +67,15 @@ flowchart TB
 | **Home Assistant** | `homeassistant` | `8123/tcp` (`host`) | Local smart-home automation streaming entity states to InfluxDB |
 | **Matter Server** | `matter-server` | `5580/tcp` (`host`) | Local Matter controller backing Home Assistant (`ws://127.0.0.1:5580/ws`) |
 | **Suricata Forwarder** | `suricata-discord-forwarder` | `5514/udp` | Alert dedup, Pi-hole/Net Activity + OSINT enrichment -> Discord embeds |
-| **Homelab Portal** | `homelab-portal` | `3080/tcp` | Terminal-styled homepage with live probes, 3-node telemetry HUD & game-server player presence |
+| **Homelab Portal** | `homelab-portal` | `3080/tcp` | Refined Dark Slate Bento homepage with live probes, 3-node telemetry matrix, game-server spotlight & expandable live network topology |
 | **Net Activity** | `homelab-activity` | `3090/tcp`, `5515/udp` | Per-device website & traffic category visualizer (Pi-hole + Suricata EVE) |
 | **Game Server Host** | `game-host` (`192.168.30.10`) | `2456-2457/udp`, `8090/tcp` (LAN RO) | Dedicated VLAN 30 Docker host running Valheim behind Tailscale Node Sharing (`tag:game-host`) |
 
 ## Screenshots (Sanitized Examples)
 
-> Rendered locally from synthetic demo data (`192.168.10.0/24`, `*.home.example.com`)—no live host telemetry, MAC addresses, or real browsing history is shown.
+> Rendered locally from synthetic demo data (`192.168.10.0/24`, `192.168.20.0/24`, `192.168.30.0/24`, `*.home.example.com`) using the unified Refined Dark Slate Bento theme—no live host telemetry, MAC addresses, or real browsing history is shown.
 
-### Homelab Portal (`homelab-portal`)
+### Homelab Portal (`homelab-portal`) — with Expanded Network Topology
 ![Homelab Portal Example Dashboard](./docs/images/homelab-portal.png)
 
 ### Net Activity (`homelab-activity`)
@@ -159,7 +159,7 @@ docker compose up -d --build
 ## Discord Alerting & Backups
 
 - **Alerting**: Real-time Suricata IDS alerts arrive over `UDP 5514`, are enriched with Pi-hole DNS context and zero-key OSINT (Spamhaus DROP/ASN-DROP, Shodan InternetDB, IP Geo/ASN, RDAP), and post to Discord. Scheduled operational checks use [`scripts/send-discord-alert.ps1`](./scripts/send-discord-alert.ps1). See [docs/discord-alerting.md](./docs/discord-alerting.md).
-- **Backups**: [`scripts/backup.sh`](./scripts/backup.sh) pauses `influxdb` briefly via an `EXIT` trap for a consistent archive, tars persistent service directories into `./backups/<timestamp>/` with `700`/`600` permissions, and retains the 7 most recent snapshots. Replicate `./backups/` offsite (e.g., encrypted `restic` or `rclone`) for disaster recovery.
+- **Backups**: [`scripts/backup.sh`](./scripts/backup.sh) pauses `influxdb` briefly via an `EXIT` trap for a consistent archive, tars persistent service directories into `./backups/<timestamp>/` with `700`/`600` permissions, and retains the 7 most recent snapshots. Replicate `./backups/`, game-server worlds, and firewall configs offsite using encrypted archives with GFS retention (e.g., 7 daily + 6 monthly on a 30-day cadence).
 
 ## Sanitization & Security Notes
 

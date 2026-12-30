@@ -1,9 +1,9 @@
 {
   "title": "HOMELAB // OPS",
   "prompt": "ops@home.example.com:~",
-  "theme": "phosphor",
+  "theme": "slate",
   "clock24h": true,
-  "scanlines": true,
+  "scanlines": false,
   "openInNewTab": false,
   "refreshIntervalSec": 30,
   "defaultSearchEngine": "ddg",
