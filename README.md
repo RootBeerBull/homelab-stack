@@ -67,13 +67,13 @@ flowchart TB
 | **Home Assistant** | `homeassistant` | `8123/tcp` (`host`) | Local smart-home automation streaming entity states to InfluxDB |
 | **Matter Server** | `matter-server` | `5580/tcp` (`host`) | Local Matter controller backing Home Assistant (`ws://127.0.0.1:5580/ws`) |
 | **Suricata Forwarder** | `suricata-discord-forwarder` | `5514/udp` | Alert dedup, Pi-hole/Net Activity + OSINT enrichment -> Discord embeds |
-| **Homelab Portal** | `homelab-portal` | `3080/tcp` | Refined Dark Slate Bento homepage with live probes, 3-node telemetry matrix, game-server spotlight & expandable live network topology |
+| **Homelab Portal** | `homelab-portal` | `3080/tcp` | Carbon · Redline Crimson Bento homepage with live probes, 3-node telemetry matrix, game-server spotlight & expandable live network topology |
 | **Net Activity** | `homelab-activity` | `3090/tcp`, `5515/udp` | Per-device website & traffic category visualizer (Pi-hole + Suricata EVE) |
 | **Game Server Host** | `game-host` (`192.168.30.10`) | `2456-2457/udp`, `8090/tcp` (LAN RO) | Dedicated VLAN 30 Docker host running Valheim behind Tailscale Node Sharing (`tag:game-host`) |
 
 ## Screenshots (Sanitized Examples)
 
-> Rendered locally from synthetic demo data (`192.168.10.0/24`, `192.168.20.0/24`, `192.168.30.0/24`, `*.home.example.com`) using the unified Refined Dark Slate Bento theme—no live host telemetry, MAC addresses, or real browsing history is shown.
+> Rendered locally from synthetic demo data (`192.168.10.0/24`, `192.168.20.0/24`, `192.168.30.0/24`, `*.home.example.com`) using the unified **Carbon · Redline Crimson** Bento theme—no live host telemetry, MAC addresses, or real browsing history is shown.
 
 ### Homelab Portal (`homelab-portal`) — with Expanded Network Topology
 ![Homelab Portal Example Dashboard](./docs/images/homelab-portal.png)

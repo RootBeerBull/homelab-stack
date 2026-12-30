@@ -1,6 +1,6 @@
 # Homelab Portal (`homelab-portal`)
 
-A zero-dependency Node.js + vanilla frontend start page using a unified **Refined Dark Slate Bento** design system tailored for the homelab stack.
+A zero-dependency Node.js + vanilla frontend start page using a unified **Carbon · Redline Crimson** Bento design system (with dark Carbon and light E-Ink Paper variants) tailored for the homelab stack.
 
 ![Homelab Portal Example Dashboard](../../docs/images/homelab-portal.png)
 
@@ -13,7 +13,7 @@ A zero-dependency Node.js + vanilla frontend start page using a unified **Refine
 - **Server-Side Health Probes**: Checks HTTP/HTTPS, TCP, and read-only `game-status` JSON endpoints from the backend (avoiding browser CORS issues), falls back from `HEAD` to `GET` when needed, treats auth-gated endpoints (`401`/`403`) as online, and optionally permits self-signed TLS certificates (`ALLOW_SELF_SIGNED=true`).
 - **Live Game Server Presence & Play Log**: Cards using `checkType: "game-status"` showcase the active world, online player count (`Paused` when idle), live player chips, last session summary, one-click address copy, and a **Play Log** modal (`/api/games/:serviceId/sessions`) displaying persistent session history and per-player total playtime.
 - **Command Omnibox & Native Modals**: Live service filtering plus bang-prefixed web search (`!d`, `!g`, `!gh`, `!yt`), keyboard navigation (`/`, `Ctrl+K`, arrows, `Enter`, `E`, `R`, `+`, `,`), and native `<dialog closedby="any">` modals.
-- **In-Browser Config Editor & 5 Themes**: Add, edit, or reorder groups and service cards, switch themes (`Refined Dark Slate`, `Soft Charcoal`, `Quiet Phosphor`, `Amber Ops`, `Cyber Cyan`), toggle optional scanlines, and export/import `config.json`.
+- **In-Browser Config Editor & Themes**: Add, edit, or reorder groups and service cards, switch across **Carbon (Dark)** (`Redline Crimson` default, `Volt Lime`, `Signal Orange`, `Performance Blue`), **E-Ink Paper (Light)** (`Terracotta`, `Cobalt Ink`, `Vermilion Stamp`), and classic themes, toggle optional scanlines, and export/import `config.json`.
 
 ## Sanitized Default Config
 

@@ -1,7 +1,7 @@
 {
   "title": "HOMELAB // OPS",
   "prompt": "ops@home.example.com:~",
-  "theme": "slate",
+  "theme": "carbon-crimson",
   "clock24h": true,
   "scanlines": false,
   "openInNewTab": false,

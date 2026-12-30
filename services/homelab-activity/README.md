@@ -12,7 +12,7 @@ A zero-dependency Node.js 24 + `node:sqlite` service that correlates **Pi-hole D
 - **Suricata EVE Syslog Listener (`UDP 5515`)**: Receives Suricata EVE JSON events (`tls`, `http`, `quic`, `flow`, `dhcp`) from pfSense, extracting SNI/HTTP hostnames, byte counters, and DHCP hostname/MAC associations.
 - **SQLite Storage (`/app/data/activity.db`)**: Maintains `devices`, `activity_events`, `hourly_rollups`, `category_rules`, and `meta` tables with automatic retention pruning (`RETENTION_DAYS=30`).
 - **Categorizer**: Maps domains to human-readable categories (`Streaming`, `Social`, `Cloud/Dev`, `Ads/Telemetry`, etc.) via customizable rules.
-- **Unified Bento UI**: Shares the **Refined Dark Slate Bento** design system and 5-theme switcher (`Slate`, `Charcoal`, `Phosphor`, `Amber`, `Cyan`) with `homelab-portal`, including theme-reactive SVG charts and native `<dialog>` modals.
+- **Unified Bento UI**: Shares the **Carbon · Redline Crimson** design system and theme switcher (**Carbon** dark, **E-Ink Paper** light, and classic palettes) with `homelab-portal`, including theme-reactive SVG charts and native `<dialog>` modals.
 
 ## REST API Endpoints
 
