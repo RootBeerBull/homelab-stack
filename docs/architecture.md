@@ -4,6 +4,8 @@ This document describes the network layout, internal TLS reverse-proxy pattern, 
 
 > All IP subnets, VLAN IDs, hostnames, and domains below use sanitized example values (`192.168.10.0/24`, `192.168.20.0/24`, `192.168.30.0/24`, `*.home.example.com`).
 
+![Homelab Architecture Overview](./images/architecture-overview.png)
+
 ## 1. Network Segmentation & Hardware Layout
 
 | Component | Example IP | Role |

@@ -6,6 +6,11 @@ A hardened, Docker-first homelab architecture combining **pfSense**, **Suricata 
 
 ## Architecture Overview
 
+![Homelab Architecture Overview](./docs/images/architecture-overview.png)
+
+<details>
+<summary>View Mermaid diagram source</summary>
+
 ```mermaid
 flowchart TB
     WAN["Internet / WAN"] --> PFS["pfSense Router & Firewall (192.168.10.1)"]
@@ -53,6 +58,8 @@ flowchart TB
     FWD -->|"Enriched embeds"| DISCORD["Discord Channel (Webhooks)"]
 ```
 
+</details>
+
 ## Service Matrix
 
 | Service | Container / Host | Ports | Role |
@@ -98,6 +105,7 @@ flowchart TB
 │   └── configuration.yaml.example     # Trusted proxy + InfluxDB v2 integration snippet
 ├── docs/
 │   ├── images/
+│   │   ├── architecture-overview.png  # Carbon · Redline Crimson architecture overview diagram
 │   │   ├── homelab-activity.png       # Sanitized example Net Activity screenshot
 │   │   └── homelab-portal.png         # Sanitized example Homelab Portal screenshot
 │   ├── architecture.md                # VLANs, internal TLS, observability & hardening baseline
